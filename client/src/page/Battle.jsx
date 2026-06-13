@@ -56,7 +56,7 @@ const Battle = () => {
     }, [2000]);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [gameData, navigate]);
 
   const makeAMove = async (choice) => {
     playAudio(choice === 1 ? attackSound : defenseSound);
