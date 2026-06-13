@@ -77,9 +77,9 @@ export const createEventListeners = ({ navigate, contract, provider, walletAddre
 
     for (let i = 0; i < args.damagedPlayers.length; i += 1) {
       if (args.damagedPlayers[i] !== emptyAccount) {
-        if (args.damagedPlayers[i] === walletAddress) {
+        if (args.damagedPlayers[i].toLowerCase() === walletAddress.toLowerCase()) {
           sparcle(getCoords(player1Ref));
-        } else if (args.damagedPlayers[i] !== walletAddress) {
+        } else {
           sparcle(getCoords(player2Ref));
         }
       } else {
