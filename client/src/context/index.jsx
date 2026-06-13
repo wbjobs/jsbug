@@ -141,6 +141,12 @@ export const GlobalContextProvider = ({ children }) => {
           type: 'failure',
           message: parsedErrorMessage,
         });
+      } else {
+        setShowAlert({
+          status: true,
+          type: 'failure',
+          message: '网络异常，请稍后重试',
+        });
       }
     }
   }, [errorMessage]);
