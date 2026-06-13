@@ -133,15 +133,31 @@ export const GlobalContextProvider = ({ children }) => {
   //* Handle error messages
   useEffect(() => {
     if (errorMessage) {
-      const parsedErrorMessage = errorMessage?.reason?.slice('execution reverted: '.length).slice(0, -1);
+      let message = '';
 
-      if (parsedErrorMessage) {
-        setShowAlert({
-          status: true,
-          type: 'failure',
-          message: parsedErrorMessage,
-        });
+      // Contract revert: parse .reason field (e.g. "execution reverted: Player already registered")
+      const reason = typeof errorMessage === 'string' ? null : errorMessage?.reason;
+      if (reason && reason.startsWith('execution reverted: ')) {
+        message = reason.slice('execution reverted: '.length).replace(/"$/, '');
+      } else if (reason) {
+        message = reason;
       }
+
+      // Non-contract errors: use .message or .error.message
+      if (!message && typeof errorMessage === 'object') {
+        message = errorMessage?.message || errorMessage?.error?.message || '';
+      }
+
+      // Fallback for completely unknown error types
+      if (!message) {
+        message = '网络异常，请稍后重试';
+      }
+
+      setShowAlert({
+        status: true,
+        type: 'failure',
+        message,
+      });
     }
   }, [errorMessage]);
 

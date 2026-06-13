@@ -43,7 +43,7 @@ const Battle = () => {
         setPlayer1({ ...player01, att: p1Att, def: p1Def, health: p1H, mana: p1M });
         setPlayer2({ ...player02, att: 'X', def: 'X', health: p2H, mana: p2M });
       } catch (error) {
-        setErrorMessage(error.message);
+        setErrorMessage(error);
       }
     };
 
