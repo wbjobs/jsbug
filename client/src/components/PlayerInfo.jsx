@@ -1,10 +1,8 @@
 import ReactTooltip from 'react-tooltip';
 import styles from '../styles';
 
-const healthPoints = 25;
-
 const healthLevel = (points) => (points >= 12 ? 'bg-green-500' : points >= 6 ? 'bg-orange-500' : 'bg-red-500');
-const marginIndexing = (index) => (index !== healthPoints - 1 ? 'mr-1' : 'mr-0');
+const marginIndexing = (index, health) => (index !== health - 1 ? 'mr-1' : 'mr-0');
 
 const PlayerInfo = ({ player, playerIcon, mt }) => (
   <div className={`${styles.flexCenter} ${mt ? 'mt-4' : 'mb-4'}`}>
@@ -18,7 +16,7 @@ const PlayerInfo = ({ player, playerIcon, mt }) => (
       {[...Array(player.health).keys()].map((item, index) => (
         <div
           key={`player-item-${item}`}
-          className={`${styles.playerHealthBar} ${healthLevel(player.health)} ${marginIndexing(index)}`}
+          className={`${styles.playerHealthBar} ${healthLevel(player.health)} ${marginIndexing(index, player.health)}`}
         />
       ))}
     </div>
