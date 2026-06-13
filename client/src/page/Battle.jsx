@@ -53,10 +53,10 @@ const Battle = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!gameData?.activeBattle) navigate('/');
-    }, [2000]);
+    }, 2000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [gameData?.activeBattle, navigate]);
 
   const makeAMove = async (choice) => {
     playAudio(choice === 1 ? attackSound : defenseSound);
