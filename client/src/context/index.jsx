@@ -23,6 +23,14 @@ export const GlobalContextProvider = ({ children }) => {
 
   const player1Ref = useRef();
   const player2Ref = useRef();
+  const battlePlayersRef = useRef([]);
+
+  // Keep battle players ref in sync with active battle data
+  useEffect(() => {
+    if (gameData.activeBattle) {
+      battlePlayersRef.current = gameData.activeBattle.players;
+    }
+  }, [gameData.activeBattle]);
 
   const navigate = useNavigate();
 
@@ -91,6 +99,7 @@ export const GlobalContextProvider = ({ children }) => {
         setShowAlert,
         player1Ref,
         player2Ref,
+        battlePlayersRef,
         setUpdateGameData,
       });
     }
