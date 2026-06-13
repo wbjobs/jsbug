@@ -3,7 +3,7 @@ import { ethers } from 'ethers';
 import Web3Modal from 'web3modal';
 import { useNavigate } from 'react-router-dom';
 
-import { GetParams } from '../utils/onboard.js';
+import { GetParams } from '../utils/Onboard.js';
 import { ABI, ADDRESS } from '../contract';
 import { createEventListeners } from './createEventListeners';
 
@@ -98,9 +98,16 @@ export const GlobalContextProvider = ({ children }) => {
 
   //* Set the game data to the state
   useEffect(() => {
+    let stale = false;
+
     const fetchGameData = async () => {
-      if (contract) {
+      if (!contract) return;
+
+      try {
         const fetchedBattles = await contract.getAllBattles();
+
+        if (stale) return;
+
         const pendingBattles = fetchedBattles.filter((battle) => battle.battleStatus === 0);
         let activeBattle = null;
 
@@ -112,19 +119,23 @@ export const GlobalContextProvider = ({ children }) => {
           }
         });
 
-        setGameData({ pendingBattles: pendingBattles.slice(1), activeBattle });
+        setGameData({ pendingBattles, activeBattle });
+      } catch (err) {
+        if (!stale) setGameData({ players: [], pendingBattles: [], activeBattle: null });
       }
     };
 
     fetchGameData();
-  }, [contract, updateGameData]);
+
+    return () => { stale = true; };
+  }, [contract, updateGameData, walletAddress]);
 
   //* Handle alerts
   useEffect(() => {
     if (showAlert?.status) {
       const timer = setTimeout(() => {
         setShowAlert({ status: false, type: 'info', message: '' });
-      }, [5000]);
+      }, 5000);
 
       return () => clearTimeout(timer);
     }

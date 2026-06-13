@@ -53,7 +53,7 @@ const Battle = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (!gameData?.activeBattle) navigate('/');
-    }, [2000]);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, []);
