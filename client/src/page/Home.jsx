@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom';
 
 import { CustomButton, CustomInput, PageHOC } from '../components';
 import { useGlobalContext } from '../context';
+import styles from '../styles';
 
 const Home = () => {
   const { contract, walletAddress, gameData, setShowAlert, setErrorMessage } = useGlobalContext();
   const [playerName, setPlayerName] = useState('');
+  const [playerTokenMissing, setPlayerTokenMissing] = useState(false);
   const navigate = useNavigate();
 
   const handleClick = async () => {
@@ -29,15 +31,35 @@ const Home = () => {
     }
   };
 
+  const handleCreateToken = async () => {
+    try {
+      await contract.createRandomGameToken(playerName, { gasLimit: 500000 });
+
+      setShowAlert({
+        status: true,
+        type: 'info',
+        message: 'Your game token is being created!',
+      });
+
+      setTimeout(() => navigate('/create-battle'), 8000);
+    } catch (error) {
+      setErrorMessage(error);
+    }
+  };
+
   useEffect(() => {
-    const createPlayerToken = async () => {
+    const checkPlayerStatus = async () => {
       const playerExists = await contract.isPlayer(walletAddress);
       const playerTokenExists = await contract.isPlayerToken(walletAddress);
 
-      if (playerExists && playerTokenExists) navigate('/create-battle');
+      if (playerExists && playerTokenExists) {
+        navigate('/create-battle');
+      } else if (playerExists && !playerTokenExists) {
+        setPlayerTokenMissing(true);
+      }
     };
 
-    if (contract) createPlayerToken();
+    if (contract) checkPlayerStatus();
   }, [contract]);
 
   useEffect(() => {
@@ -56,11 +78,26 @@ const Home = () => {
           handleValueChange={setPlayerName}
         />
 
-        <CustomButton
-          title="Register"
-          handleClick={handleClick}
-          restStyles="mt-6"
-        />
+        {playerTokenMissing ? (
+          <>
+            <p className={`${styles.normalText} mt-3`}>
+              Your account is already registered, but your game token is missing.
+              Create a new token to continue.
+            </p>
+
+            <CustomButton
+              title="Create Token"
+              handleClick={handleCreateToken}
+              restStyles="mt-6"
+            />
+          </>
+        ) : (
+          <CustomButton
+            title="Register"
+            handleClick={handleClick}
+            restStyles="mt-6"
+          />
+        )}
       </div>
     )
   );
