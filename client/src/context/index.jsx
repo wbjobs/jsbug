@@ -98,9 +98,16 @@ export const GlobalContextProvider = ({ children }) => {
 
   //* Set the game data to the state
   useEffect(() => {
+    let ignore = false;
+
     const fetchGameData = async () => {
       if (contract) {
         const fetchedBattles = await contract.getAllBattles();
+
+        // A newer effect run (e.g. after an account switch) has superseded this
+        // one; drop the stale response so it can't clobber fresher game data.
+        if (ignore) return;
+
         const pendingBattles = fetchedBattles.filter((battle) => battle.battleStatus === 0);
         let activeBattle = null;
 
@@ -117,7 +124,11 @@ export const GlobalContextProvider = ({ children }) => {
     };
 
     fetchGameData();
-  }, [contract, updateGameData]);
+
+    return () => {
+      ignore = true;
+    };
+  }, [contract, walletAddress, updateGameData]);
 
   //* Handle alerts
   useEffect(() => {
