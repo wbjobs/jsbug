@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"import sys,json; scripts=json.load\\(sys.stdin\\).get\\(''''scripts'''',{}\\); [print\\(f''''  {k}: {v}''''\\) for k,v in scripts.items\\(\\)]\")",
+      "Bash(npx vite:*)"
+    ]
+  }
+}
